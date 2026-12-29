@@ -3,21 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gSv75mXIHKGpluSYDImZ9Xg4oImdyX7TM8M7kU9rrWw=' https://telegram.org/js/telegram-web-app.js; style-src 'sha256-GKX//URRf3rHzpjB+QMFNL3UmO1h5eWN0yE2JrNuDeQ='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v+HDqDVni3ShqmkxfNmQH7Nv9sOhgclOILJbD4H4s8o=' https://telegram.org/js/telegram-web-app.js; style-src 'sha256-cBbo9LlImLOghtM0C2twakutyh2gIoh79J7BXhC4/d4='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Your profile</title>
 <style>
   :root {
-    color-scheme: light;
+    color-scheme: var(--tg-color-scheme, light);
     --bg: var(--tg-theme-secondary-bg-color, #efeff4); --card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #fff));
     --text: var(--tg-theme-text-color, #111); --hint: var(--tg-theme-hint-color, #6d6d72);
     --accent: var(--tg-theme-button-color, #2678b6); --on-accent: var(--tg-theme-button-text-color, #fff);
     --bad: var(--tg-theme-destructive-text-color, #c62828); --line: color-mix(in srgb, var(--hint) 30%, transparent);
-  }
-  :root.dark {
-    color-scheme: dark;
-    --bg: var(--tg-theme-secondary-bg-color, #0f1620); --card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #1b2530));
-    --text: var(--tg-theme-text-color, #f2f4f6); --hint: var(--tg-theme-hint-color, #93a1af); --bad: var(--tg-theme-destructive-text-color, #ff7b72);
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -28,29 +23,35 @@
   legend + * { clear: both; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-  .pick { position: relative; }
+  .pick { position: relative; max-width: 100%; }
   .pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
-  .pick span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; }
-  .days .pick span { padding: 0; }
+  .pick span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 10px; text-align: center; overflow-wrap: anywhere; }
+  .days .pick span { padding: 0; overflow-wrap: normal; }
   .pick input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .pick input:focus-visible + span, .field:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-  .field { min-height: 44px; padding: 0 10px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+  .field { height: 44px; padding: 0 10px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
   .group { display: flex; align-items: center; gap: 6px; color: var(--hint); }
   .group .field { color: var(--text); }
   .num { width: 76px; text-align: center; }
-  .wide { width: 100%; margin-top: 10px; }
+  /* Safari draws date and select fields lower than the others unless its own style is off. */
+  select.field, #date { -webkit-appearance: none; appearance: none; min-width: 48px; text-align: center; text-align-last: center; }
+  #date { min-width: 9.5em; }
+  #date::-webkit-date-and-time-value { margin: 0; min-height: 1.4em; }
+  .other { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-top: 10px; }
+  #other { width: 100%; }
   .help { margin: 0 0 10px; color: var(--hint); font-size: 14px; }
   .after { margin: 10px 0 0; }
   .error { margin: 10px 0 0; color: var(--bad); font-size: 14px; }
-  .error:empty, [hidden] { display: none !important; }
+  .intro:empty, .error:empty, [hidden] { display: none !important; }
   button { width: 100%; min-height: 50px; border: 0; border-radius: 12px; font: inherit; font-weight: 600; background: var(--accent); color: var(--on-accent); }
-  output { display: block; margin-top: 12px; padding: 14px; background: var(--card); border-radius: 12px; white-space: pre-line; }
+  #add { width: auto; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--accent); }
 </style>
 </head>
 <body>
 <form id="form" novalidate>
-  <p class="intro" id="state">Trial with made-up values. Please don't enter real ones.</p>
+  <p class="intro" id="state" role="alert"></p>
+  <div id="main" hidden>
 
   <fieldset>
     <legend>What are you training for?</legend>
@@ -83,26 +84,31 @@
   <fieldset>
     <legend>Is there anything I should go easy on?</legend>
     <div class="chips" id="spots"></div>
-    <input class="field wide" id="other" maxlength="60" placeholder="Something else, such as left ankle" aria-label="Something else" autocomplete="off">
+    <div class="other"><input class="field" id="other" placeholder="Something else, such as left ankle" aria-label="Something else" autocomplete="off"><button id="add" type="button">Add</button></div>
+    <p class="error" id="spotsError" role="alert"></p>
   </fieldset>
 
   <button id="save" type="button">Save</button>
-  <output id="sent" hidden></output>
+  <p class="error" id="sendError" role="alert"></p>
+  </div>
 </form>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
+// The limits of RunnerProfile. A test in the source repo compares them.
+const LIMITS = {"race_distance_m": [1000, 250000], "goal_time_s": [120, 172800], "threshold_hr": [100, 220], "threshold_pace_s_per_km": [150, 900], "weak_spots": [10, 60]};
+const FASTEST = 120; // seconds per km, the lowest a goal time may mean
 const GOALS = [["5000", "5 km"], ["10000", "10 km"], ["21098", "Half marathon"], ["42195", "Marathon"], ["other", "Other"], ["none", "No race"]];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const SPOTS = ["Knee", "Achilles", "Calf", "Shin", "Foot", "Hip", "Lower back"];
 
-function picks(box, type, items) {
-  for (const [value, text] of items) {
-    const label = document.createElement("label"), input = document.createElement("input"), span = document.createElement("span");
-    label.className = "pick"; input.type = type; input.dataset.box = box; if (type === "radio") input.name = box; input.value = value; span.textContent = text;
-    label.append(input, span); $(box).append(label);
-  }
+function pick(box, type, value, text) {
+  const label = document.createElement("label"), input = document.createElement("input"), span = document.createElement("span");
+  label.className = "pick"; input.type = type; input.dataset.box = box; if (type === "radio") input.name = box; input.value = value; span.textContent = text;
+  label.append(input, span); $(box).append(label);
+  return input;
 }
+const picks = (box, type, items) => items.forEach(([value, text]) => pick(box, type, value, text));
 const chosen = box => [...document.querySelectorAll(`input[data-box=${box}]:checked`)].map(i => i.value);
 const choose = (box, values) => document.querySelectorAll(`input[data-box=${box}]`).forEach(i => { i.checked = values.includes(i.value); });
 function numbers(id, from, to, wide) {
@@ -111,84 +117,127 @@ function numbers(id, from, to, wide) {
 }
 picks("goal", "radio", GOALS); picks("days", "checkbox", DAYS.map(d => [d, d]));
 picks("limit", "radio", [["yes", "I know it"], ["no", "I don't know"]]); picks("spots", "checkbox", SPOTS.map(s => [s, s]));
-numbers("h", 0, 47); numbers("m", 0, 59, true); numbers("s", 0, 59, true); numbers("pm", 2, 15); numbers("ps", 0, 59, true);
+numbers("h", 0, LIMITS.goal_time_s[1] / 3600); numbers("m", 0, 59, true); numbers("s", 0, 59, true); numbers("pm", 2, 15); numbers("ps", 0, 59, true);
 
 // The bot passes the saved profile after the #, which browsers don't send to the web host.
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-let saved = {}, arrived = false;
-try {
-  const p = JSON.parse(new URLSearchParams(location.hash.slice(1)).get("p"));
-  if (p && typeof p === "object" && !Array.isArray(p)) { saved = p; arrived = true; }
-} catch { /* without readable values there is no Save */ }
-const list = v => (Array.isArray(v) ? v.filter(x => typeof x === "string") : []);
-saved.days = list(saved.days);
-saved.spots = list(saved.spots).map(s => SPOTS.find(o => o.toLowerCase() === s.toLowerCase()) ?? s);
-$("state").textContent = arrived
-  ? "Trial with made-up values. The values from the bot arrived. Please don't enter real ones."
-  : "The values from the bot didn't arrive, so nothing can be saved. Close this and open it again from the chat.";
-$("save").hidden = !arrived;
-
-const listed = GOALS.some(([v]) => v === String(saved.distance));
-choose("goal", [saved.distance ? (listed ? String(saved.distance) : "other") : "none"]);
-if (saved.distance && !listed) $("km").value = saved.distance / 1000;
-$("date").value = saved.date || "";
-if (saved.time) { $("h").value = Math.floor(saved.time / 3600); $("m").value = Math.floor(saved.time / 60) % 60; $("s").value = saved.time % 60; }
-choose("days", saved.days); choose("limit", [saved.hr || saved.pace ? "yes" : "no"]);
-$("hr").value = saved.hr || "";
-if (saved.pace) { $("pm").value = Math.floor(saved.pace / 60); $("ps").value = saved.pace % 60; }
-choose("spots", saved.spots); $("other").value = saved.spots.filter(s => !SPOTS.includes(s)).join(", ");
+let saved = null;
+try { saved = JSON.parse(new URLSearchParams(location.hash.slice(1)).get("p")); } catch { /* unreadable, so no Save */ }
+const readable = saved?.v === 1 && typeof saved.id === "string" && saved.id !== "";
+let arrived = false;
 const today = new Date(), last = new Date(); last.setFullYear(last.getFullYear() + 2);
 $("date").min = iso(today); $("date").max = iso(last);
 
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+const spotInput = text => [...$("spots").querySelectorAll("input")].find(i => same(i.value, text));
+const spots = () => [...$("spots").querySelectorAll("input:checked")].sort((a, b) => (a.dataset.at ?? 99) - (b.dataset.at ?? 99)).map(i => i.value);
+
+function fill() {
+  const distance = saved.race_distance_m, time = saved.goal_time_s, pace = saved.threshold_pace_s_per_km;
+  const listed = GOALS.some(([v]) => v === String(distance));
+  choose("goal", [distance ? (listed ? String(distance) : "other") : saved.race_date || time ? "" : "none"]);
+  if (distance && !listed) $("km").value = distance / 1000;
+  $("date").value = saved.race_date ?? "";
+  if (time) { $("h").value = Math.floor(time / 3600); $("m").value = Math.floor(time / 60) % 60; $("s").value = time % 60; }
+  choose("days", saved.running_days ?? []); choose("limit", [saved.threshold_hr || pace ? "yes" : "no"]);
+  $("hr").value = saved.threshold_hr ?? "";
+  if (pace) { $("pm").value = Math.floor(pace / 60); $("ps").value = pace % 60; }
+  (saved.weak_spots ?? []).forEach((spot, at) => {
+    let input = spotInput(spot);
+    if (!input || input.checked) input = pick("spots", "checkbox", spot, spot);
+    Object.assign(input, { value: spot, checked: true }).dataset.at = at; // goes back as saved, in the saved order
+  });
+  $("main").hidden = false;
+}
+
+let distanceBefore = ""; // empty without a distance
 function show() {
   const goal = chosen("goal")[0], know = chosen("limit")[0] === "yes";
+  distanceBefore = { other: $("km").value, none: "" }[goal] ?? goal;
   $("kmRow").hidden = goal !== "other";
   document.querySelectorAll(".race").forEach(e => { e.hidden = goal === "none"; });
   document.querySelectorAll(".know").forEach(e => { e.hidden = !know; });
 }
 
+// Turns the text left in "Something else" into a ticked chip, or says why it can't.
+function add() {
+  const text = $("other").value.replace(/\s+/g, " ").trim(), [most, chars] = LIMITS.weak_spots;
+  let input = spotInput(text);
+  const more = text && !input?.checked ? 1 : 0; // Save also checks the ticked chips here, with no text
+  const reason = [...text].length > chars ? `One weak spot can be at most ${chars} characters.`
+    : /\p{C}/u.test(text) ? "That has a character that can't be shown. Please type it again."
+    : spots().length + more > most ? `At most ${most} weak spots. Untick one first.` : "";
+  $("spotsError").textContent = reason;
+  if (reason) return false;
+  if (!text) return true;
+  input ??= pick("spots", "checkbox", text, text);
+  input.checked = true; $("other").value = "";
+  return true;
+}
+
+const within = (value, field) => value >= LIMITS[field][0] && value <= LIMITS[field][1];
 function read() {
-  const goal = chosen("goal")[0], race = goal !== "none", know = chosen("limit")[0] === "yes";
-  const km = Number($("km").value.trim().replace(",", "."));
-  const distance = !race ? null : goal === "other" ? Math.round(km * 1000) : Number(goal);
-  const time = race ? Number($("h").value) * 3600 + Number($("m").value) * 60 + Number($("s").value) : 0;
-  const hr = know && $("hr").value.trim() ? Number($("hr").value) : null;
-  const pace = know && $("pm").value ? Number($("pm").value) * 60 + Number($("ps").value) : null;
-  const date = race ? $("date").value : "";
-  let raceError = "", limitError = "";
-  if (race && !(distance >= 1000 && distance <= 250000)) raceError = "A race can be 1 to 250 km.";
-  else if (date && (date < $("date").min || date > $("date").max)) raceError = "The race can be from today to two years ahead.";
-  else if (time && time * 1000 < distance * 120) raceError = "That is faster than 2:00/km. Check the goal time.";
-  if (hr !== null && !(Number.isInteger(hr) && hr >= 100 && hr <= 220)) limitError = "A heart rate can be 100 to 220.";
-  else if (pace !== null && (pace < 150 || pace > 900)) limitError = "A pace can be 2:30 to 15:00 per km.";
+  const goal = chosen("goal")[0], know = chosen("limit")[0] === "yes";
+  let distance = null, date = null, time = null, hr = null, pace = null, raceError = "", limitError = "";
+  if (goal !== "none") {
+    const km = $("km").value.trim(), field = $("date");
+    if (goal === "other") distance = /^\d+([.,]\d*)?(\s*km)?$/i.test(km) ? Math.round(parseFloat(km.replace(",", ".")) * 1000) : 0;
+    else if (goal) distance = Number(goal);
+    date = field.value || null;
+    const [h, m, s] = ["h", "m", "s"].map(id => $(id).value);
+    if (h || m || s) time = Number(h) * 3600 + Number(m) * 60 + Number(s);
+    const moved = field.value !== (saved.race_date ?? "");
+    if (distance !== null && !within(distance, "race_distance_m")) raceError = "Type the distance in km, 1 to 250, or choose another answer.";
+    else if (field.validity.badInput) raceError = "Finish the race date, or clear it.";
+    else if (moved && (field.validity.rangeUnderflow || field.validity.rangeOverflow)) raceError = "The race can be from today to two years ahead.";
+    else if (time !== null && !within(time, "goal_time_s")) raceError = "A goal time can be 2 minutes to 48 hours.";
+    else if (distance && time !== null && time * 1000 < distance * FASTEST) raceError = "That is faster than 2:00/km. Check the goal time.";
+  }
+  if (know) {
+    const bpm = $("hr").value.trim(), m = $("pm").value, s = $("ps").value;
+    if (bpm) hr = /^\d+$/.test(bpm) ? Number(bpm) : 0;
+    if (m || s) pace = Number(m) * 60 + Number(s);
+    if (hr !== null && !within(hr, "threshold_hr")) limitError = "A heart rate can be 100 to 220.";
+    else if (pace !== null && !within(pace, "threshold_pace_s_per_km")) limitError = "A pace can be 2:30 to 15:00 per km.";
+  }
+  const days = chosen("days"), list = spots();
   $("raceError").textContent = raceError; $("limitError").textContent = limitError;
-  const other = $("other").value.split(",").map(s => s.trim()).filter(Boolean);
-  return { ok: !raceError && !limitError, data: { distance, date: date || null, time: time || null, days: chosen("days"), hr, pace, spots: [...chosen("spots"), ...other] } };
+  if (raceError || limitError) return null;
+  return { v: 1, id: saved.id, race_date: date, race_distance_m: distance, goal_time_s: time, threshold_hr: hr, threshold_pace_s_per_km: pace,
+    running_days: days.length ? days : null, weak_spots: list.length ? list : null };
 }
 
 const tg = () => window.Telegram?.WebApp;
 const inTelegram = () => Boolean(tg()?.platform && tg().platform !== "unknown");
+let sent = false;
 function save() {
-  if (!arrived) return;
-  const { ok, data } = read();
-  if (!ok) { [...document.querySelectorAll(".error")].find(e => e.textContent).scrollIntoView({ block: "center" }); return; }
-  if (inTelegram()) { tg().sendData(JSON.stringify(data)); return; } // Telegram closes the page
-  $("sent").textContent = "The bot would get:\n" + JSON.stringify(data, null, 1); $("sent").hidden = false;
-  $("sent").scrollIntoView({ block: "end" });
+  if (!arrived || sent) return;
+  $("sendError").textContent = "";
+  const added = add(), answers = read(), data = added && answers; // both run, so no reason is left from before
+  if (data) {
+    try {
+      if (!inTelegram()) throw new Error("no Telegram");
+      tg().sendData(JSON.stringify(data)); // Telegram closes the page
+      sent = true;
+    } catch { $("sendError").textContent = "Couldn't reach Telegram, so nothing was saved. Close this and send /profile again."; }
+  }
+  [...document.querySelectorAll(".error")].find(e => e.textContent)?.scrollIntoView({ block: "center" });
 }
 $("save").addEventListener("click", save);
+$("add").addEventListener("click", add);
 $("form").addEventListener("submit", e => e.preventDefault()); // Enter doesn't save
-$("form").addEventListener("change", e => {
-  if (e.target.dataset.box === "goal" || e.target.id === "km") for (const id of ["h", "m", "s"]) $(id).value = ""; // a time belongs to its distance
-  show(); read();
+$("form").addEventListener("input", e => {
+  // A time belongs to its distance, so only the first one keeps it. On input, as Telegram's button may not end the typing.
+  if (distanceBefore && (e.target.dataset.box === "goal" || e.target.id === "km")) for (const id of ["h", "m", "s"]) $(id).value = "";
 });
+$("form").addEventListener("change", show); // reasons wait for Save, or the page moves under a tap
 
-const dark = matchMedia("(prefers-color-scheme: dark)");
-const paint = () => document.documentElement.classList.toggle("dark", inTelegram() ? tg().colorScheme === "dark" : dark.matches);
-dark.addEventListener("change", paint); paint(); show();
+if (readable) try { fill(); arrived = true; } catch { /* a value of the wrong type */ }
+if (!arrived) $("state").textContent = "Close this and send /profile again.";
+show();
 function telegramReady() {
   if (!inTelegram()) return;
-  paint(); tg().onEvent("themeChanged", paint); tg().ready(); tg().expand();
+  tg().ready(); tg().expand();
   if (!arrived) return;
   $("save").hidden = true; tg().MainButton.setText("Save").show().onClick(save); // Telegram's own button
 }
