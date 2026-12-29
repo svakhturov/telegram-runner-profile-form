@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gSv75mXIHKGpluSYDImZ9Xg4oImdyX7TM8M7kU9rrWw=' https://telegram.org/js/telegram-web-app.js; style-src 'sha256-GKX//URRf3rHzpjB+QMFNL3UmO1h5eWN0yE2JrNuDeQ='; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Your profile</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: var(--tg-theme-secondary-bg-color, #efeff4); --card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #fff));
+    --text: var(--tg-theme-text-color, #111); --hint: var(--tg-theme-hint-color, #6d6d72);
+    --accent: var(--tg-theme-button-color, #2678b6); --on-accent: var(--tg-theme-button-text-color, #fff);
+    --bad: var(--tg-theme-destructive-text-color, #c62828); --line: color-mix(in srgb, var(--hint) 30%, transparent);
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: var(--tg-theme-secondary-bg-color, #0f1620); --card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #1b2530));
+    --text: var(--tg-theme-text-color, #f2f4f6); --hint: var(--tg-theme-hint-color, #93a1af); --bad: var(--tg-theme-destructive-text-color, #ff7b72);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  form { max-width: 520px; margin: 0 auto; padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); }
+  .intro { margin: 4px 4px 14px; color: var(--hint); font-size: 14px; }
+  fieldset { border: 0; margin: 0 0 12px; padding: 14px; background: var(--card); border-radius: 12px; min-width: 0; }
+  legend { float: left; width: 100%; padding: 0; margin: 0 0 10px; font-weight: 600; }
+  legend + * { clear: both; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .pick { position: relative; }
+  .pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+  .pick span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .days .pick span { padding: 0; }
+  .pick input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .pick input:focus-visible + span, .field:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .field { min-height: 44px; padding: 0 10px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+  .group { display: flex; align-items: center; gap: 6px; color: var(--hint); }
+  .group .field { color: var(--text); }
+  .num { width: 76px; text-align: center; }
+  .wide { width: 100%; margin-top: 10px; }
+  .help { margin: 0 0 10px; color: var(--hint); font-size: 14px; }
+  .after { margin: 10px 0 0; }
+  .error { margin: 10px 0 0; color: var(--bad); font-size: 14px; }
+  .error:empty, [hidden] { display: none !important; }
+  button { width: 100%; min-height: 50px; border: 0; border-radius: 12px; font: inherit; font-weight: 600; background: var(--accent); color: var(--on-accent); }
+  output { display: block; margin-top: 12px; padding: 14px; background: var(--card); border-radius: 12px; white-space: pre-line; }
+</style>
+</head>
+<body>
+<form id="form" novalidate>
+  <p class="intro" id="state">Trial with made-up values. Please don't enter real ones.</p>
+
+  <fieldset>
+    <legend>What are you training for?</legend>
+    <div class="chips" id="goal"></div>
+    <div class="row" id="kmRow"><label for="km">Distance</label><span class="group"><input class="field num" id="km" inputmode="decimal" autocomplete="off"> km</span></div>
+    <div class="row race"><label for="date">Race date</label><input class="field" id="date" type="date"></div>
+    <div class="row race"><span id="timeLabel">Goal time</span>
+      <span class="group" role="group" aria-labelledby="timeLabel">
+        <select class="field" id="h" aria-label="Hours"></select>:<select class="field" id="m" aria-label="Minutes"></select>:<select class="field" id="s" aria-label="Seconds"></select>
+      </span></div>
+    <p class="error" id="raceError" role="alert"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Which days can you run?</legend>
+    <div class="days" id="days"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Do you know your limit for hard running?</legend>
+    <p class="help">It is about the fastest you could keep up for an hour. Garmin calls it lactate threshold. Many runners don't know it, and that is fine.</p>
+    <div class="chips" id="limit"></div>
+    <div class="row know"><label for="hr">Heart rate</label><span class="group"><input class="field num" id="hr" inputmode="numeric" autocomplete="off"> bpm</span></div>
+    <div class="row know"><span id="paceLabel">Pace</span>
+      <span class="group" role="group" aria-labelledby="paceLabel"><select class="field" id="pm" aria-label="Pace minutes"></select>:<select class="field" id="ps" aria-label="Pace seconds"></select> /km</span></div>
+    <p class="help know after">One of the two is enough.</p>
+    <p class="error" id="limitError" role="alert"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Is there anything I should go easy on?</legend>
+    <div class="chips" id="spots"></div>
+    <input class="field wide" id="other" maxlength="60" placeholder="Something else, such as left ankle" aria-label="Something else" autocomplete="off">
+  </fieldset>
+
+  <button id="save" type="button">Save</button>
+  <output id="sent" hidden></output>
+</form>
+<script>
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const GOALS = [["5000", "5 km"], ["10000", "10 km"], ["21098", "Half marathon"], ["42195", "Marathon"], ["other", "Other"], ["none", "No race"]];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const SPOTS = ["Knee", "Achilles", "Calf", "Shin", "Foot", "Hip", "Lower back"];
+
+function picks(box, type, items) {
+  for (const [value, text] of items) {
+    const label = document.createElement("label"), input = document.createElement("input"), span = document.createElement("span");
+    label.className = "pick"; input.type = type; input.dataset.box = box; if (type === "radio") input.name = box; input.value = value; span.textContent = text;
+    label.append(input, span); $(box).append(label);
+  }
+}
+const chosen = box => [...document.querySelectorAll(`input[data-box=${box}]:checked`)].map(i => i.value);
+const choose = (box, values) => document.querySelectorAll(`input[data-box=${box}]`).forEach(i => { i.checked = values.includes(i.value); });
+function numbers(id, from, to, wide) {
+  $(id).add(new Option("–", ""));
+  for (let n = from; n <= to; n++) $(id).add(new Option(wide ? pad(n) : n, n));
+}
+picks("goal", "radio", GOALS); picks("days", "checkbox", DAYS.map(d => [d, d]));
+picks("limit", "radio", [["yes", "I know it"], ["no", "I don't know"]]); picks("spots", "checkbox", SPOTS.map(s => [s, s]));
+numbers("h", 0, 47); numbers("m", 0, 59, true); numbers("s", 0, 59, true); numbers("pm", 2, 15); numbers("ps", 0, 59, true);
+
+// The bot passes the saved profile after the #, which browsers don't send to the web host.
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+let saved = {}, arrived = false;
+try {
+  const p = JSON.parse(new URLSearchParams(location.hash.slice(1)).get("p"));
+  if (p && typeof p === "object" && !Array.isArray(p)) { saved = p; arrived = true; }
+} catch { /* without readable values there is no Save */ }
+const list = v => (Array.isArray(v) ? v.filter(x => typeof x === "string") : []);
+saved.days = list(saved.days);
+saved.spots = list(saved.spots).map(s => SPOTS.find(o => o.toLowerCase() === s.toLowerCase()) ?? s);
+$("state").textContent = arrived
+  ? "Trial with made-up values. The values from the bot arrived. Please don't enter real ones."
+  : "The values from the bot didn't arrive, so nothing can be saved. Close this and open it again from the chat.";
+$("save").hidden = !arrived;
+
+const listed = GOALS.some(([v]) => v === String(saved.distance));
+choose("goal", [saved.distance ? (listed ? String(saved.distance) : "other") : "none"]);
+if (saved.distance && !listed) $("km").value = saved.distance / 1000;
+$("date").value = saved.date || "";
+if (saved.time) { $("h").value = Math.floor(saved.time / 3600); $("m").value = Math.floor(saved.time / 60) % 60; $("s").value = saved.time % 60; }
+choose("days", saved.days); choose("limit", [saved.hr || saved.pace ? "yes" : "no"]);
+$("hr").value = saved.hr || "";
+if (saved.pace) { $("pm").value = Math.floor(saved.pace / 60); $("ps").value = saved.pace % 60; }
+choose("spots", saved.spots); $("other").value = saved.spots.filter(s => !SPOTS.includes(s)).join(", ");
+const today = new Date(), last = new Date(); last.setFullYear(last.getFullYear() + 2);
+$("date").min = iso(today); $("date").max = iso(last);
+
+function show() {
+  const goal = chosen("goal")[0], know = chosen("limit")[0] === "yes";
+  $("kmRow").hidden = goal !== "other";
+  document.querySelectorAll(".race").forEach(e => { e.hidden = goal === "none"; });
+  document.querySelectorAll(".know").forEach(e => { e.hidden = !know; });
+}
+
+function read() {
+  const goal = chosen("goal")[0], race = goal !== "none", know = chosen("limit")[0] === "yes";
+  const km = Number($("km").value.trim().replace(",", "."));
+  const distance = !race ? null : goal === "other" ? Math.round(km * 1000) : Number(goal);
+  const time = race ? Number($("h").value) * 3600 + Number($("m").value) * 60 + Number($("s").value) : 0;
+  const hr = know && $("hr").value.trim() ? Number($("hr").value) : null;
+  const pace = know && $("pm").value ? Number($("pm").value) * 60 + Number($("ps").value) : null;
+  const date = race ? $("date").value : "";
+  let raceError = "", limitError = "";
+  if (race && !(distance >= 1000 && distance <= 250000)) raceError = "A race can be 1 to 250 km.";
+  else if (date && (date < $("date").min || date > $("date").max)) raceError = "The race can be from today to two years ahead.";
+  else if (time && time * 1000 < distance * 120) raceError = "That is faster than 2:00/km. Check the goal time.";
+  if (hr !== null && !(Number.isInteger(hr) && hr >= 100 && hr <= 220)) limitError = "A heart rate can be 100 to 220.";
+  else if (pace !== null && (pace < 150 || pace > 900)) limitError = "A pace can be 2:30 to 15:00 per km.";
+  $("raceError").textContent = raceError; $("limitError").textContent = limitError;
+  const other = $("other").value.split(",").map(s => s.trim()).filter(Boolean);
+  return { ok: !raceError && !limitError, data: { distance, date: date || null, time: time || null, days: chosen("days"), hr, pace, spots: [...chosen("spots"), ...other] } };
+}
+
+const tg = () => window.Telegram?.WebApp;
+const inTelegram = () => Boolean(tg()?.platform && tg().platform !== "unknown");
+function save() {
+  if (!arrived) return;
+  const { ok, data } = read();
+  if (!ok) { [...document.querySelectorAll(".error")].find(e => e.textContent).scrollIntoView({ block: "center" }); return; }
+  if (inTelegram()) { tg().sendData(JSON.stringify(data)); return; } // Telegram closes the page
+  $("sent").textContent = "The bot would get:\n" + JSON.stringify(data, null, 1); $("sent").hidden = false;
+  $("sent").scrollIntoView({ block: "end" });
+}
+$("save").addEventListener("click", save);
+$("form").addEventListener("submit", e => e.preventDefault()); // Enter doesn't save
+$("form").addEventListener("change", e => {
+  if (e.target.dataset.box === "goal" || e.target.id === "km") for (const id of ["h", "m", "s"]) $(id).value = ""; // a time belongs to its distance
+  show(); read();
+});
+
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const paint = () => document.documentElement.classList.toggle("dark", inTelegram() ? tg().colorScheme === "dark" : dark.matches);
+dark.addEventListener("change", paint); paint(); show();
+function telegramReady() {
+  if (!inTelegram()) return;
+  paint(); tg().onEvent("themeChanged", paint); tg().ready(); tg().expand();
+  if (!arrived) return;
+  $("save").hidden = true; tg().MainButton.setText("Save").show().onClick(save); // Telegram's own button
+}
+const script = document.createElement("script");
+script.src = "https://telegram.org/js/telegram-web-app.js"; script.onload = telegramReady; document.head.append(script);
+</script>
+</body>
+</html>
