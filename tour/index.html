@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';
+  script-src 'self' https://telegram.org/js/telegram-web-app.js; style-src 'self';
+  base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>What I can do</title>
+<link rel="stylesheet" href="tour.css">
+<script type="module" src="tour.js"></script>
+</head>
+<body>
+<main>
+<div id="top"><span>What I can do</span><button id="skip">Skip</button></div>
+<div id="deck" tabindex="0">
+
+<section data-scene="morning"><div class="slide-text">
+  <h2>Every morning, your day</h2>
+  <p class="from-coach">Slept 7:40, HRV normal. 8 km easy today. Storm from 14 to 18, so run in the
+    morning.</p>
+  <p class="from-you">Why only easy?</p>
+  <p class="from-coach">You ran intervals yesterday. An easy day in between helps you recover.</p>
+  <p class="hint" id="hint" data-with-shake="Tap the white dot, or shake your phone.">
+    Tap the white dot. There is one on every slide.</p>
+</div></section>
+
+<section data-scene="after-run"><div class="slide-text">
+  <h2>After a run, how it went</h2>
+  <p class="from-coach">8 km at 5:52/km. Planned was <span class="no-wrap">5:40–6:10</span>, so you were on
+    target, and your pace was even to the end.</p>
+  <p>It comes by itself once the run is in Garmin. From 23:00 to 8:00 I stay quiet.</p>
+</div></section>
+
+<section data-scene="evening"><div class="slide-text">
+  <h2>Every evening, a look ahead</h2>
+  <p>I look at your next 7 days. If a change makes sense, I suggest it:</p>
+  <p class="from-coach">Thursday: was 6 km easy, now rest. Why: you ran 14 km today instead of 8.</p>
+  <p>You decide. Nothing changes until you tap <b>Apply</b>.</p>
+</div></section>
+
+<section data-scene="story"><div class="slide-text">
+  <h2>I already know your story</h2>
+  <p class="from-you">Can I do my intervals tomorrow?</p>
+  <p class="from-coach">Better on Thursday. You ran 14 km today, so tomorrow should be easy, and Thursday is
+    one of your days.</p>
+  <p>Your sleep, your runs, your plan and your race are all here. You copy nothing and explain nothing. Tap
+    <b>Apply</b>, and the new day is on your watch.</p>
+</div></section>
+
+<section data-scene="race-plan"><div class="slide-text">
+  <h2>A plan for your race</h2>
+  <p class="from-you">I run a half marathon in April. I can only run on Tuesday and Saturday</p>
+  <p class="from-you">Plan my first week</p>
+  <p class="from-coach">Tuesday 5 km easy, Saturday 8 km easy.</p>
+  <button class="apply" id="apply" data-applied="In your calendar">Apply, try it</button>
+</div></section>
+
+<section data-scene="own-plan"><div class="slide-text">
+  <h2>Or bring your own plan</h2>
+  <p class="from-you">Here is my plan: Tuesday 6 × 800 m, Saturday 18 km easy …</p>
+  <p class="from-coach">I put your runs in as you wrote them, with every interval as its own step on your
+    watch. You tap <b>Apply</b>.</p>
+  <p>Long plans go in two weeks at a time. After each run I tell you how it went against your plan.</p>
+</div></section>
+
+<section data-scene="limit"><div class="slide-text">
+  <h2>Change it, and I check it</h2>
+  <p class="from-you">Move tomorrow's run to Saturday</p>
+  <p class="from-coach">I show the old and the new day. You tap <b>Apply</b>.</p>
+  <p class="from-you">Add 30 km on Sunday</p>
+  <p class="from-coach">That is over your limit of 13.2 km. You decide.</p>
+</div></section>
+
+<section data-scene="hard-day"><div class="slide-text">
+  <h2>On a hard day, talk to me</h2>
+  <p class="from-you">My recovery is worse than ever. Why?</p>
+  <p class="from-coach">You ran 18 km yesterday, your longest so far. A dip is normal.</p>
+  <p class="from-you">I'm not in the mood to run today</p>
+  <p class="from-coach">Heavy weeks do that. Try 10 easy minutes and turn back if you want. One missed run is
+    fine.</p>
+</div></section>
+
+<section data-scene="trip"><div class="slide-text">
+  <h2>Take me on a trip</h2>
+  <p class="from-you">I'm in Mallorca from Friday to Sunday</p>
+  <p class="from-coach">I show the trip. You tap <b>Save</b>.</p>
+  <p>Your morning forecast and the times of my messages then follow you, and go back home when you do.</p>
+</div></section>
+
+<section data-scene="look-back"><div class="slide-text">
+  <h2>After a few weeks, look back</h2>
+  <p class="from-you">How many km did I run in each of the last 12 weeks?</p>
+  <p class="from-you">What could I run a marathon in right now?</p>
+  <p class="from-coach">About 4:20. It can be off by 15 minutes or more.</p>
+  <p>I count from your first day with me. All commands: /help.</p>
+</div></section>
+
+</div>
+<nav><button id="back">Back</button><div id="dots" aria-hidden="true"></div><button id="next">Next</button></nav>
+</main>
+</body>
+</html>
